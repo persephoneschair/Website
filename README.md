@@ -5,10 +5,14 @@ persephoneschair.com – static site on GitHub Pages. No build step.
 ## Layout
 
 - `index.html` – homepage
-- `OnDemand/`, `PennyBank/`, `PlayAGame/`, `UniCon/` – pages
+- `OnDemand/`, `PennyBank/`, `PlayAGame/`, `support/`, `contact/`, `privacy/` – pages
+- Top bar on every page: On Demand, Penny Bank, Play, Support (site rethink stage 6,
+  11 December 2026). The account is the slot at the far right (below); the nav's own
+  Account link (`.nav-account`) shows only in the phone menu, where the slot is hidden
+  while signed out. Footer: Twitch, Discord, Q-Forge, Contact, Privacy.
 - Accounts: signing in, sign-up and the account page are the login app at
   https://login.persephoneschair.com (built in `persephones-chair-uac-manager/login/`). The website
-  has no sign-in and no Firebase of its own. The nav always has a plain Account link. The header's
+  has no sign-in and no Firebase of its own. The header's
   account slot (`.account-slot`, at the far right after Watch live) asks the
   accounts service's `peek` once per page load (`site.js`, contract in
   `persephones-chair-uac-manager/docs/ACCOUNTS-SERVICE.md`). Signed in: picture (or first letter)
@@ -26,32 +30,52 @@ persephoneschair.com – static site on GitHub Pages. No build step.
 - `privacy/` – the privacy page for Persephone's Chair accounts (linked in every footer, and
   from the login app and Google's sign-in consent screen). Keep it in step with what the
   accounts store, and change its "Last updated" date with it.
-- `support/` – what supporting Persephone's Chair gives, and free hosting. The "Powered by
-  Persephone's Chair" tag on free hosts' Broadcast screens shows this address. Linked from every
-  footer, not the top bar. Its free trial paragraph (`[data-trial-rules]`) holds today's numbers
-  (28 days, 4 hours) and `site.js` replaces them from the accounts service's public lookup
-  `GET /api/hosting?rules` on load (`{ periodDays, playHours, trialFormats }`), so they follow the
-  Admin Console; if the numbers change, update
-  the HTML's too so the page reads right with scripts off. Its wording matches the account page's
-  (`login/src/lib/hosting.ts`, `rulesWords`).
-- `PlayAGame/` – the Play page (design: `docs/design/play-page-redesign.md`): the Universal
-  Controller, then hosting: the free trial panel (the same `[data-trial-rules]` numbers as
-  Support) beside a sign-in box (`[data-who]`, filled from the same `peek` as the top bar, one
-  height signed in or out), then one alphabetical grid of quiz formats. Each card's Free trial
-  chip (`[data-trial-format]`, the format's key in the accounts service) is always there but shows
-  only when the rules lookup lists that key in `trialFormats`, so it follows the Admin Console.
-  The word is "format", not "game", for what is hosted and paid for (here, on Support and on the
-  account page). A Kore format joins the grid when it can be hosted.
+- `support/` – how to get format access, and other ways to help (design: the site rethink's
+  Support board, `kore/docs/mockups/site-rethink/Support.dc.html`). The "Powered by Persephone's
+  Chair" tag on hosts' Broadcast screens shows this address, so the page opens with a line for
+  people who saw it. Then the way to format access, "How hosting starts", Questions and Other ways
+  to help. The word is "format", not "game", for what is hosted. Bigger deals are only ever "Contact us".
+  **The Patreon switch**: `PATREON_OPEN` at the top of `site.js`, **off** until the Kore Engine
+  Patreon page (https://www.patreon.com/c/KoreEngine) is published. `site.js` marks `<html>` with
+  `patreon-open` when it is on, and `site.css` shows `[data-patreon]` parts (the three tiers, One
+  Format £8, Two Formats £14 highlighted, Three Formats £18; Join on Patreon; "More than three
+  formats?"; the Patreon step and questions) only then, and `[data-patreon-off]` parts (Contact us
+  as the way to format access) only while it is off. The HTML reads right with scripts off (as
+  switched off). Support loads `site.js` without `defer` so the class is set before the first
+  paint and nothing moves. The old `#pay` and `#free` anchors land on the access block.
+- `contact/` – hosting enquiries (more than three formats, venues, companies, events, your own
+  branding with no "Powered by" tag) and general contact. The Patreon page's tiers and about text,
+  and the account page, link here (https://persephoneschair.com/contact/). Ways in: the Discord
+  (message royal_flush) and email. **The email is a placeholder** ("Email address to come") until
+  Ben chooses the address: one marked comment in `contact/index.html` says what to replace. No
+  form.
+- `PlayAGame/` – the Play page (design: the site rethink's Play board,
+  `kore/docs/mockups/site-rethink/Play.dc.html`): a Kore Player card (Join a game,
+  play.persephoneschair.com, no account needed) and a Kore Host card (open to any account, loads
+  the formats the account has access to; Open Kore Host, and Getting format access to Support),
+  then the formats grid: one tile per format with its art and name, alphabetical (a leading "The"
+  is ignored), drawn from `KORE_FORMATS` in `data.js`. The art is the login app's
+  (`https://login.persephoneschair.com/img/<key>.png`). The grid is drawn by an inline script
+  straight after its box, with `data.js` loaded without `defer` just before it, so it is in place
+  before the page goes on and nothing below it moves. Face/Off, still on its own app, has an "Own
+  app" note and opens faceoff.persephoneschair.com. No Only Connect, Wonderwall, free trial or
+  Universal Controller. To add a format, add a line to `KORE_FORMATS`.
+- `UniCon/` – the Universal Controller is retired (players use Kore Player): a redirect page to
+  `/PlayAGame/`. Its old downloads (`/Files/UniConPC.zip`, `/Files/UniConMac.zip`) are gone and
+  `404.html` sends them to Play too.
 - `Downloads/` – redirects to `/PlayAGame/` (kept so old links work)
 - `play/`, `watch/`, `qforge/` – short links as real redirect pages, so a pasted link previews
   properly rather than as the 404 page. Only names that can't clash by case with a real folder
   (Windows checkouts are case-insensitive); everything else stays in `404.html`.
-- `404.html` – also handles case-insensitive and vanity redirects (`/ondemand`, `/unicon`, …)
+- `404.html` – also handles case-insensitive and vanity redirects (`/ondemand`, `/Contact`, `/unicon`
+  and the old controller downloads to Play, …)
 - `assets/css/site.css` – shared styles and colour tokens, including the section labels, button
-  rows and status chips the Play and Support pages share
-- `assets/js/site.js` – shared helpers (mobile menu, escaping, ranking, the account slot, the
-  trial numbers and chips)
-- `assets/js/data.js` – **every external data read goes through here**
+  rows, the gold button (`.btn-gold`) and the Patreon switch's show and hide rules
+- `assets/js/site.js` – shared helpers (the Patreon switch, mobile menu, escaping, ranking, the
+  account slot)
+- `assets/js/data.js` – **every external data read goes through here**, and the one list of
+  hostable formats (`KORE_FORMATS`, the only place the site names them; taken from the Admin
+  Console repo's `login/src/lib/apps.ts`)
 - `assets/fonts/GameOver.woff2` – repaired copy of Game Over (see below)
 
 ## Data

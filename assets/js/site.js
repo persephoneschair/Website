@@ -2,6 +2,15 @@
 (function () {
   const GN = (window.GN = window.GN || {});
 
+  // The Patreon switch. Off until the Kore Engine Patreon page is published:
+  // Support then shows Contact us as the way to get format access, and every
+  // [data-patreon] part (the tiers, Join on Patreon) stays hidden. On, the
+  // [data-patreon-off] parts hide instead. Set by marking <html>, which site.css
+  // reads; Support loads this file without defer so nothing moves.
+  const PATREON_OPEN = false;
+  GN.patreonOpen = PATREON_OPEN;
+  document.documentElement.classList.toggle('patreon-open', PATREON_OPEN);
+
   // Escape text before it goes into an HTML template string.
   GN.esc = function (value) {
     return String(value == null ? '' : value)
@@ -82,7 +91,7 @@
   // service's `peek` once per page load (persephones-chair-uac-manager,
   // docs/ACCOUNTS-SERVICE.md). Signed in: picture (or first letter) and
   // username, linking to the account page. Signed out, failed or slower than
-  // 3 seconds: "Sign in", coming back here. The nav's Account link never changes.
+  // 3 seconds: "Sign in", coming back here. The phone menu's Account link never changes.
   // The Admin link shows only when peek says `admin: true`; a missing field
   // means hidden. It is a shortcut only: the Admin Console checks for itself.
   const LOGIN = 'https://login.persephoneschair.com';
@@ -153,34 +162,6 @@
         a.textContent = 'Sign in';
       }
     });
-    showWho(who);
-  }
-
-  // Play page: the free trial panel's box. Signed out keeps the HTML's own
-  // lines (Sign in and Create account come back to this page). Signed in: who,
-  // one line, and the account page and Support. Same three rows either way.
-  function showWho(who) {
-    document.querySelectorAll('[data-who]').forEach((box) => {
-      if (who && who.signedIn) {
-        const name = typeof who.username === 'string' && who.username ? who.username : 'Your account';
-        const line = box.querySelector('.who-name');
-        // The top bar's picture (or letter), just made above.
-        const pic = document.querySelector('.account-slot .account-pic').cloneNode(true);
-        const text = document.createElement('span');
-        text.className = 'who-text';
-        text.textContent = name;
-        line.replaceChildren(pic, text);
-        box.querySelector('p').textContent = 'Choose a free trial, or see your formats and time left.';
-        const [primary, ghost] = box.querySelectorAll('.btn');
-        primary.href = LOGIN + '/account';
-        primary.textContent = 'Your account';
-        ghost.href = '/support/#pay';
-        ghost.textContent = 'Pay for a format';
-        box.dataset.state = 'in';
-      } else {
-        box.dataset.state = 'out';
-      }
-    });
   }
 
   GN.refreshAccount = function () {
@@ -188,59 +169,9 @@
     return peek().then(showAccount);
   };
 
-  // Support and Play: the free trial's numbers in force, from the accounts
-  // service's public lookup (no sign-in), so they never disagree with the
-  // Admin Console. The HTML holds today's numbers, which stay if the lookup
-  // fails, is slower than 3 seconds, or answers something unexpected. Play's
-  // Free trial chips show for the formats the lookup lists in trialFormats;
-  // they stay hidden (their space kept) if it doesn't answer.
-  const RULES = 'https://admin.persephoneschair.com/api/hosting?rules';
-
-  async function trialRules() {
-    const ctrl = new AbortController();
-    const timer = setTimeout(() => ctrl.abort(), 3000);
-    try {
-      const res = await fetch(RULES, { signal: ctrl.signal });
-      return res.ok ? await res.json() : null;
-    } catch (e) {
-      return null;
-    } finally {
-      clearTimeout(timer);
-    }
-  }
-
-  function showTrialRules(r) {
-    const listed = r && Array.isArray(r.trialFormats) ? r.trialFormats : [];
-    document.querySelectorAll('[data-trial-format]').forEach((chip) => {
-      chip.toggleAttribute('data-on', listed.includes(chip.dataset.trialFormat));
-    });
-    const days = r && r.periodDays;
-    if (!Number.isInteger(days) || days < 1) return;
-    const hours = r.playHours;
-    document.querySelectorAll('[data-trial-rules]').forEach((el) => {
-      // No hours (the settings never saved): the account page's one line.
-      if (hours === null) {
-        el.textContent = 'Choose one format to host free for ' + days + ' days. When it ends you can choose again.';
-        return;
-      }
-      if (typeof hours !== 'number' || !(hours > 0)) return;
-      const set = (sel, text) => el.querySelectorAll(sel).forEach((n) => { n.textContent = text; });
-      set('[data-rule="periodDays"]', String(days));
-      set('[data-rule-unit="days"]', days === 1 ? 'day' : 'days');
-      set('[data-rule="playHours"]', String(Math.round(hours * 100) / 100));
-      set('[data-rule-unit="hours"]', hours === 1 ? 'hour' : 'hours');
-    });
-  }
-
-  GN.refreshTrialRules = function () {
-    if (!document.querySelector('[data-trial-rules], [data-trial-format]')) return Promise.resolve();
-    return trialRules().then(showTrialRules);
-  };
-
   function init() {
     initMenu();
     GN.refreshAccount();
-    GN.refreshTrialRules();
     // Back from the login app (page kept in the back/forward cache): ask again.
     window.addEventListener('pageshow', (e) => { if (e.persisted) GN.refreshAccount(); });
   }

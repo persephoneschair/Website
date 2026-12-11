@@ -8,6 +8,7 @@
  *   - Episodes: the published Google Sheet, one tab per season (S1, S2, ...),
  *     read as CSV. PapaParse must be loaded on pages that use episodes.
  *   - Penny Bank: JSON text files in github.com/persephoneschair/PennyStorage.
+ *   - Play: the list of formats below, with tile art from the login app.
  */
 (function () {
   const GN = (window.GN = window.GN || {});
@@ -25,6 +26,39 @@
     17: '1776757633', 18: '160676996', 19: '1913635729', 20: '233501622',
     21: '1780699317', 22: '923906966', 23: '577973124'
   };
+
+  // Every hostable format, for the Play page's grid: its key in the accounts
+  // service (users/{uid}.formats) and its name. The one place the website names
+  // the formats; the Play page sorts them and draws each tile from the login
+  // app's art (KORE_ART + key + '.png'). Taken from the Admin Console repo's
+  // login/src/lib/apps.ts (ON_KORE and STREAM_FORMATS, 11 December 2026). A
+  // new Kore format gets a line here. ownApp: not on Kore yet, opens there.
+  const KORE_ART = 'https://login.persephoneschair.com/img/';
+  const KORE_FORMATS = [
+    { key: 'abyss', name: 'The Abyss' },
+    { key: 'apex', name: 'APEX' },
+    { key: 'bamboozle', name: 'Bamboozle!' },
+    { key: 'battlefront', name: 'Battlefront' },
+    { key: 'biddingWar', name: 'Bidding War' },
+    { key: 'crossfire', name: 'Crossfire' },
+    { key: 'cryptex', name: 'Cryptex' },
+    { key: 'dangerZone', name: 'DangerZone' },
+    { key: 'dataLeak', name: 'Data Leak' },
+    { key: 'defcon', name: 'DEFCON' },
+    { key: 'escapeArtist', name: 'The Escape Artist' },
+    { key: 'faceOff', name: 'Face/Off', ownApp: 'https://faceoff.persephoneschair.com' },
+    { key: 'frontPage', name: 'Front Page' },
+    { key: 'moneybox', name: 'Moneybox' },
+    { key: 'musicQuizLive', name: 'The Music Quiz Live' },
+    { key: 'pictureThis', name: 'Picture This!' },
+    { key: 'plinko', name: 'Plinko: The Quiz' },
+    { key: 'purge', name: 'The Purge' },
+    { key: 'pyramid', name: 'The Pyramid' },
+    { key: 'redHerrings', name: 'Red Herrings!' },
+    { key: 'riskyBusiness', name: 'Risky Business' },
+    { key: 'shattered', name: 'Shattered' },
+    { key: 'spotlight', name: 'Spotlight' }
+  ];
 
   const PENNY_BASE = 'https://raw.githubusercontent.com/persephoneschair/PennyStorage/main/';
   const PENNY_PLAYERS_FILE = 'NewPennys.txt';
@@ -269,6 +303,8 @@
   }
 
   GN.data = {
+    KORE_ART,
+    KORE_FORMATS,
     MEDAL_TYPES,
     PENNY_FORMATS,
     getSeasons,

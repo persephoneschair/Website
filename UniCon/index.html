@@ -2,90 +2,15 @@
 <html lang="en-GB">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#000000">
-  <title>The Universal Controller – Game Night</title>
-  <meta name="description" content="The Universal Controller for Game Night, in your browser.">
-  <link rel="icon" href="/assets/img/favicon.png" type="image/png">
-  <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@600;700&display=swap">
-  <link rel="stylesheet" href="/assets/css/site.css">
-  <style>
-    html, body { height: 100%; overflow: hidden; background: #000; }
-    body { min-height: 0; }
-    .app {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100vh;
-      height: 100dvh; /* follows mobile browser toolbars where supported */
-      border: 0;
-      display: block;
-      background: #000;
-    }
-    /* Two-step home control so a stray tap mid-game doesn't leave the page. */
-    .home-toggle {
-      position: fixed;
-      z-index: 10;
-      left: 14px;
-      bottom: calc(10px + env(safe-area-inset-bottom, 0px));
-      width: 48px; height: 48px;
-      display: flex; align-items: center; justify-content: center;
-      border-radius: 50%;
-      background: rgba(14, 22, 49, 0.9);
-      border: 2px solid var(--blue);
-      color: var(--gold);
-      cursor: pointer;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.6);
-    }
-    .home-toggle:hover, .home-toggle[aria-expanded="true"] { border-color: var(--gold); }
-    .home-pop {
-      position: fixed;
-      z-index: 10;
-      left: 14px;
-      bottom: calc(68px + env(safe-area-inset-bottom, 0px));
-      display: flex; flex-direction: column; gap: 8px;
-      padding: 12px;
-      background: var(--panel);
-      border: 1px solid var(--line-2);
-      border-radius: 14px;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.6);
-    }
-    .home-pop[hidden] { display: none; }
-    /* On phones the bottom edge sits under browser toolbars, so use the top. */
-    @media (max-width: 899px) {
-      .home-toggle { top: calc(10px + env(safe-area-inset-top, 0px)); bottom: auto; }
-      .home-pop { top: calc(68px + env(safe-area-inset-top, 0px)); bottom: auto; }
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Play – Game Night</title>
+  <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://persephoneschair.com/PlayAGame/">
+  <meta http-equiv="refresh" content="0; url=/PlayAGame/">
+  <script>location.replace('/PlayAGame/');</script>
+  <style>body { background: #070B1A; color: #E6ECFF; font-family: system-ui, sans-serif; padding: 2rem; } a { color: #F3EC40; }</style>
 </head>
 <body>
-  <iframe class="app" src="https://itch.io/embed-upload/17917117?color=000000" title="The Universal Controller" allowfullscreen></iframe>
-
-  <button type="button" class="home-toggle" id="home-toggle" aria-expanded="false" aria-controls="home-pop" aria-label="Menu">
-    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11.5L12 5l9 6.5"/><path d="M5 10.5V19a1 1 0 0 0 1 1h3.5a1 1 0 0 0 1-1v-3.5a1 1 0 0 1 1-1h1a1 1 0 0 1 1 1V19a1 1 0 0 0 1 1H18a1 1 0 0 0 1-1v-8.5"/></svg>
-  </button>
-  <div class="home-pop" id="home-pop" hidden>
-    <a class="btn btn-primary" href="/">Back to Game Night</a>
-    <a class="btn btn-ghost" href="/PlayAGame/#unicon">Download for PC or Mac</a>
-  </div>
-
-  <script>
-    (function () {
-      const toggle = document.getElementById('home-toggle');
-      const pop = document.getElementById('home-pop');
-      const setOpen = (open) => {
-        pop.hidden = !open;
-        toggle.setAttribute('aria-expanded', String(open));
-      };
-      toggle.addEventListener('click', () => setOpen(pop.hidden));
-      document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setOpen(false); });
-      document.addEventListener('click', (e) => {
-        if (!pop.hidden && !pop.contains(e.target) && !toggle.contains(e.target)) setOpen(false);
-      });
-    })();
-  </script>
+  <p>Players now join with Kore Player. Taking you to <a href="/PlayAGame/">Play</a>.</p>
 </body>
 </html>

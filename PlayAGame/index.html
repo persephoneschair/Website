@@ -5,10 +5,10 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0A1024">
   <title>Play – Game Night</title>
-  <meta name="description" content="Play along with Game Night live, or host Persephone's Chair quiz formats at your own quiz night, with a free trial.">
+  <meta name="description" content="Play along with Game Night live in Kore Player, or host Persephone's Chair quiz formats at your own quiz night with Kore Host.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Play Game Night">
-  <meta property="og:description" content="Play along with Game Night live, or host our quiz formats at your own quiz night.">
+  <meta property="og:description" content="Play along with Game Night live, or host our formats at your own quiz night.">
   <meta property="og:image" content="https://persephoneschair.com/assets/img/og.jpg">
   <link rel="icon" href="/assets/img/favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
@@ -20,78 +20,37 @@
   <script>try{if(new FontFace('t','url(#)',{sizeAdjust:'330%'}).sizeAdjust!=='330%')throw 0}catch(e){document.documentElement.classList.add('no-size-adjust')}</script>
   <script src="/assets/js/site.js" defer></script>
   <style>
-    .block { margin-bottom: 48px; }
-    .section-note { max-width: 72ch; }
+    /* Kore Player and Kore Host, side by side; one column below 900px. */
+    .duo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin-bottom: 48px; }
+    .app-card { display: flex; flex-direction: column; gap: 14px; padding: clamp(20px, 2.4vw, 32px); }
+    .app-card-host { border-color: var(--gold); }
+    .app-card h2 { margin: 0; font-size: clamp(26px, 2.4vw, 32px); line-height: 1.2; color: #fff; }
+    .app-card > p:not(.eyebrow) { margin: 0; color: var(--text-2); font-size: 17px; }
+    .app-card .btn-row { margin-top: auto; padding-top: 6px; align-items: center; gap: 12px 16px; }
+    .app-addr { color: var(--muted); font-weight: 600; overflow-wrap: anywhere; }
 
-    /* Play along: one wide panel per controller. The line under the text is
-       always there, so the panel keeps its height. */
-    .live-panel { display: grid; grid-template-columns: 72px minmax(0, 1fr) auto; gap: 20px; align-items: center; }
-    .live-panel img { width: 72px; height: 72px; border-radius: 16px; object-fit: cover; background: var(--chip); }
-    .live-panel h3 { margin: 0 0 4px; font-size: 22px; color: #fff; }
-    .live-panel p { margin: 0; color: var(--text-2); }
-    .live-panel .aside { margin-top: 6px; min-height: 21px; font-size: 14px; color: var(--muted); }
+    /* The formats: one tile each, alphabetical, all one shape. The name box
+       holds two lines, so a long name never changes a tile's height. */
+    .fmts-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 12px; margin-bottom: 14px; }
+    .fmts-head .section-label { margin: 0; color: var(--gold); }
+    .fmts-count { color: var(--muted); font-size: 15px; min-height: 1.5em; }
+    .fmts { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+    .fmt { display: flex; flex-direction: column; gap: 12px; padding: 14px; border-radius: var(--radius); color: var(--text); }
+    a.fmt:hover { border-color: var(--gold); color: var(--text); }
+    .fmt-art { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--chip); }
+    .fmt-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    .fmt-note { position: absolute; left: 8px; top: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(7, 11, 26, 0.86); border: 1px solid var(--line-2); font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--text); }
+    .fmt-name { display: flex; align-items: center; min-height: 2.6em; font-size: 17px; font-weight: 700; line-height: 1.3; color: #fff; overflow-wrap: anywhere; }
 
-    /* Free trial. The live numbers (site.js) land in boxes the size of today's. */
-    .trial { display: grid; grid-template-columns: minmax(0, 1fr) 360px; gap: 28px; align-items: stretch; }
-    .trial h3 { margin: 0 0 6px; font-size: 20px; color: #fff; }
-    .trial p { margin: 0 0 12px; color: var(--text-2); }
-    .trial strong { color: #fff; }
-    .trial .links { display: flex; gap: 20px; flex-wrap: wrap; font-weight: 700; }
-    .rule-n { display: inline-block; text-align: right; font-variant-numeric: tabular-nums; }
-    .rule-days { min-width: 2ch; }
-    .rule-hours { min-width: 1ch; }
-    /* Who is signed in (site.js, from the same peek as the top bar). Every
-       state fills the same three rows, so signing in never changes the
-       panel's height. Hidden until the answer, but shown after 3.5s anyway
-       (signed out) if the script never runs, as the top bar's slot is. */
-    .who { display: flex; flex-direction: column; justify-content: center; gap: 10px; padding: 16px 20px; border-radius: var(--radius); background: var(--panel-2); border: 1px solid var(--line-soft); }
-    .who:not([data-state]) > * { visibility: hidden; animation: who-reveal 0s 3.5s forwards; }
-    @keyframes who-reveal { to { visibility: visible; } }
-    .who p { margin: 0; min-height: 44px; color: var(--text-2); font-size: 15px; line-height: 22px; }
-    .who-name { display: flex; align-items: center; gap: 10px; height: 28px; min-width: 0; color: #fff; font-weight: 700; }
-    .who-name .account-pic { width: 28px; height: 28px; margin: 0; }
-    .who-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .who:not([data-state="in"]) .who-name { color: var(--muted); font-weight: 600; }
-    .who .btn-row { flex-wrap: nowrap; }
-    .who .btn-row .btn { flex: 1 1 0; justify-content: center; }
-
-    /* Quiz formats: one grid, alphabetical, one card shape and height. */
-    .fmts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
-    /* height = the four rows + three gaps + padding + border (56+48+28+44 + 3x12 + 2x20 + 2x1),
-       so the space under the buttons matches the space above the icon. */
-    .fmt { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: 56px 48px 28px 44px; column-gap: 16px; row-gap: 12px; height: 254px; padding: 20px; }
-    .fmt img { width: 56px; height: 56px; border-radius: 13px; object-fit: cover; background: var(--chip); }
-    .fmt h4 { margin: 0; align-self: center; font-size: 20px; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    /* Two lines, always: a shorter line keeps the space, a longer one is cut. */
-    .fmt p { grid-column: 1 / -1; margin: 0; color: var(--text-2); line-height: 24px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-    .fmt .chip-row { grid-column: 1 / -1; display: flex; gap: 6px; align-items: center; }
-    .fmt .btn-row { grid-column: 1 / -1; flex-wrap: nowrap; }
-    .fmt .btn-row .btn { flex: 1 1 0; justify-content: center; }
-    /* The chip is always there; it shows once the accounts service lists the
-       format as a free trial (site.js), so nothing moves when it appears. */
-    .st-trial[data-trial-format]:not([data-on]) { visibility: hidden; }
-
-    @media (max-width: 1100px) {
-      .fmts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    }
     @media (max-width: 900px) {
-      .trial { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-      .live-panel { grid-template-columns: 56px minmax(0, 1fr); }
-      .live-panel img { width: 56px; height: 56px; border-radius: 13px; }
-      .live-panel .btn-row { grid-column: 1 / -1; }
-      .live-panel .btn-row .btn { flex: 1 1 auto; justify-content: center; }
-      .block { margin-bottom: 36px; }
+      .duo { grid-template-columns: minmax(0, 1fr); gap: 16px; margin-bottom: 36px; }
     }
     @media (max-width: 640px) {
-      .fmts { grid-template-columns: minmax(0, 1fr); gap: 12px; }
-      .fmt { grid-template-columns: 48px minmax(0, 1fr); grid-template-rows: 48px 48px 28px 44px; column-gap: 14px; row-gap: 10px; height: 232px; padding: 16px; }
-      .fmt img { width: 48px; height: 48px; border-radius: 11px; }
-      .fmt h4 { font-size: 18px; }
-      .who .btn-row { flex-direction: column; }
-    }
-    @media (max-width: 360px) {
-      .who p { min-height: 66px; }
-      .fmt h4 { font-size: 17px; }
+      .app-card > p:not(.eyebrow) { font-size: 16px; }
+      .app-card .btn-row .btn { flex: 1 1 auto; justify-content: center; }
+      .fmts { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+      .fmt { gap: 10px; padding: 10px; }
+      .fmt-name { font-size: 15px; }
     }
   </style>
 </head>
@@ -111,8 +70,9 @@
           <a href="/OnDemand/">On Demand</a>
           <a href="/PennyBank/">Penny Bank</a>
           <a href="/PlayAGame/" aria-current="page">Play</a>
+          <a href="/support/">Support</a>
           <a class="nav-admin" href="https://admin.persephoneschair.com" hidden>Admin</a>
-          <a href="https://login.persephoneschair.com/account">Account</a>
+          <a class="nav-account" href="https://login.persephoneschair.com/account">Account</a>
         </nav>
         <div class="header-actions">
           <a class="btn btn-ghost btn-discord" href="https://discord.gg/persephoneschair" aria-label="Discord" target="_blank" rel="noopener">
@@ -128,59 +88,83 @@
     <div class="page-head">
       <div>
         <h1 class="display d-page">Play</h1>
-        <p class="lede">Play along with Game Night live, or host our quiz formats at your own quiz night.</p>
+        <p class="lede">Play along with Game Night live, or host our formats at your own quiz night.</p>
       </div>
     </div>
 
-    <section class="block" aria-labelledby="s-live">
-      <h2 class="section-label" id="s-live">Play along live</h2>
-      <section class="panel live-panel" id="unicon">
-        <img src="/assets/img/unicon.png" alt="" width="72" height="72">
-        <div>
-          <h3>The Universal Controller</h3>
-          <p>Play along with live Game Night streams from your phone or browser, or download it for PC or Mac.</p>
-          <p class="aside">Every Game Night format uses it this season.</p>
-        </div>
+    <div class="duo">
+      <section class="panel app-card" aria-labelledby="player-h">
+        <p class="eyebrow muted">Play along live</p>
+        <h2 id="player-h">Kore Player</h2>
+        <p>Join any game with its room code, on a laptop, tablet or phone. No account needed.</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="/UniCon/" target="_blank" rel="noopener">Open in browser</a>
-          <a class="btn btn-ghost" href="/Files/UniConPC.zip" download aria-label="Download for PC">PC</a>
-          <a class="btn btn-ghost" href="/Files/UniConMac.zip" download aria-label="Download for Mac">Mac</a>
+          <a class="btn btn-primary btn-lg" href="https://play.persephoneschair.com" target="_blank" rel="noopener">Join a game</a>
+          <span class="app-addr">play.persephoneschair.com</span>
         </div>
       </section>
-    </section>
-
-    <section class="block" aria-labelledby="s-host">
-      <h2 class="section-label" id="s-host">Host your own</h2>
-      <p class="section-note">You host from a laptop, put the Broadcast screen on a big screen or your stream, and players join from their phones with the room code. Players never need an account.</p>
-      <section class="panel trial" id="trial" aria-labelledby="trial-h">
-        <div>
-          <h3 id="trial-h">Free trial</h3>
-          <p data-trial-rules>Host any format marked <strong>Free trial</strong> for <strong><span class="rule-n rule-days" data-rule="periodDays">28</span> <span data-rule-unit="days">days</span></strong>, with <strong><span class="rule-n rule-hours" data-rule="playHours">4</span> <span data-rule-unit="hours">hours</span> of play</strong>. Time counts only while one of your rooms is open and someone is connected. One trial at a time; when it ends you can choose another format.</p>
-          <div class="links"><a href="/support/#free">Full trial rules</a><a href="/support/">Why support us</a></div>
-        </div>
-        <div class="who" data-who>
-          <span class="who-name"><span class="who-text">Not signed in</span></span>
-          <p>Hosting needs a Persephone's Chair account.</p>
-          <div class="btn-row">
-            <a class="btn btn-primary" href="https://login.persephoneschair.com/?return=https%3A%2F%2Fpersephoneschair.com%2FPlayAGame%2F">Sign in</a>
-            <a class="btn btn-ghost" href="https://login.persephoneschair.com/create?return=https%3A%2F%2Fpersephoneschair.com%2FPlayAGame%2F">Create account</a>
-          </div>
-        </div>
-      </section>
-
-      <h3 class="sub-label">Quiz formats</h3>
-      <div class="fmts">
-      <section class="panel fmt" id="faceoff">
-        <img src="/assets/img/faceoff.png" alt="" width="56" height="56">
-        <h4>Face/Off</h4>
-        <p>The chess-clock quiz, head to head.</p>
-        <div class="chip-row"><span class="st st-trial" data-trial-format="faceOff">Free trial</span></div>
+      <section class="panel app-card app-card-host" aria-labelledby="host-h">
+        <p class="eyebrow">Host your own</p>
+        <h2 id="host-h">Kore Host</h2>
+        <p>One console for every format, open to any account. It loads the formats your account has access to.</p>
         <div class="btn-row">
-          <a class="btn btn-primary" href="https://faceoff.persephoneschair.com" target="_blank" rel="noopener" aria-label="Host Face/Off">Host</a>
-          <a class="btn btn-ghost" href="https://faceoff.persephoneschair.com" target="_blank" rel="noopener" aria-label="Join a Face/Off game">Join</a>
+          <a class="btn btn-gold btn-lg" href="https://host.persephoneschair.com" target="_blank" rel="noopener">Open Kore Host</a>
+          <a class="btn btn-ghost btn-lg" href="/support/">Getting format access</a>
         </div>
       </section>
+    </div>
+
+    <section aria-labelledby="fmts-h">
+      <div class="fmts-head">
+        <h2 class="section-label" id="fmts-h">The formats</h2>
+        <span class="fmts-count" data-format-count></span>
       </div>
+      <div class="fmts" data-formats></div>
+      <noscript><p class="section-note">The formats need JavaScript to show. <a href="https://host.persephoneschair.com">Open Kore Host</a> to see them.</p></noscript>
+      <!-- Drawn here, before the page goes on, so nothing below it moves. The
+           list and the names live in data.js (KORE_FORMATS). -->
+      <script src="/assets/js/data.js"></script>
+      <script>
+        (function () {
+          var data = window.GN && window.GN.data;
+          var grid = document.querySelector('[data-formats]');
+          if (!data || !grid) return;
+          var sortName = function (f) { return f.name.replace(/^The\s+/i, ''); };
+          var list = data.KORE_FORMATS.slice().sort(function (a, b) {
+            return sortName(a).localeCompare(sortName(b), 'en-GB', { sensitivity: 'base' });
+          });
+          list.forEach(function (f) {
+            var tile = document.createElement(f.ownApp ? 'a' : 'div');
+            tile.className = 'panel fmt';
+            if (f.ownApp) {
+              tile.href = f.ownApp;
+              tile.target = '_blank';
+              tile.rel = 'noopener';
+            }
+            var art = document.createElement('span');
+            art.className = 'fmt-art';
+            var img = document.createElement('img');
+            img.src = data.KORE_ART + f.key + '.png';
+            img.alt = '';
+            img.width = 180;
+            img.height = 180;
+            img.loading = 'lazy';
+            img.decoding = 'async';
+            art.appendChild(img);
+            if (f.ownApp) {
+              var note = document.createElement('span');
+              note.className = 'fmt-note';
+              note.textContent = 'Own app';
+              art.appendChild(note);
+            }
+            var name = document.createElement('span');
+            name.className = 'fmt-name';
+            name.textContent = f.name;
+            tile.append(art, name);
+            grid.appendChild(tile);
+          });
+          document.querySelector('[data-format-count]').textContent = list.length + ' formats';
+        })();
+      </script>
     </section>
   </main>
 
@@ -191,7 +175,7 @@
         <a href="https://twitch.tv/royal_flush" target="_blank" rel="noopener">Twitch</a>
         <a href="https://discord.gg/persephoneschair" target="_blank" rel="noopener">Discord</a>
         <a href="https://q-forge.persephoneschair.com" target="_blank" rel="noopener">Q-Forge</a>
-        <a href="/support/">Support</a>
+        <a href="/contact/">Contact</a>
         <a href="/privacy/">Privacy</a>
       </nav>
     </div>
