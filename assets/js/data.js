@@ -34,6 +34,7 @@
   // login/src/lib/apps.ts (ON_KORE and STREAM_FORMATS, 11 December 2026). A
   // new Kore format gets a line here. ownApp: not on Kore yet, opens there.
   const KORE_ART = 'https://login.persephoneschair.com/img/';
+  // A format joins only when it is Live in the Admin Console (the plan's live lookup will replace this list later).
   const KORE_FORMATS = [
     { key: 'abyss', name: 'The Abyss' },
     { key: 'apex', name: 'APEX' },
@@ -56,8 +57,7 @@
     { key: 'pyramid', name: 'The Pyramid' },
     { key: 'redHerrings', name: 'Red Herrings!' },
     { key: 'riskyBusiness', name: 'Risky Business' },
-    { key: 'shattered', name: 'Shattered' },
-    { key: 'spotlight', name: 'Spotlight' }
+    { key: 'shattered', name: 'Shattered' }
   ];
 
   const PENNY_BASE = 'https://raw.githubusercontent.com/persephoneschair/PennyStorage/main/';
