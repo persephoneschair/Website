@@ -46,8 +46,7 @@ persephoneschair.com – static site on GitHub Pages. No build step.
 - `contact/` – hosting enquiries (more than three formats, venues, companies, events, your own
   branding with no "Powered by" tag) and general contact. The Patreon page's tiers and about text,
   and the account page, link here (https://persephoneschair.com/contact/). Ways in: the Discord
-  (message royal_flush) and email. **The email is a placeholder** ("Email address to come") until
-  Ben chooses the address: one marked comment in `contact/index.html` says what to replace. No
+  (message royal_flush) and email (ben@persephoneschair.com, Ben's choice, 11 December 2026). No
   form.
 - `PlayAGame/` – the Play page (design: the site rethink's Play board,
   `kore/docs/mockups/site-rethink/Play.dc.html`): a Kore Player card (Join a game,

@@ -35,9 +35,7 @@
     .way h3 { margin: 0; font-size: 18px; line-height: 1.3; color: #fff; }
     .way p { margin: 0; color: var(--text-2); font-size: 15px; }
     .way .btn-row { margin-top: auto; padding-top: 10px; }
-    .way-addr { font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
-    /* Shown until Ben's contact address goes in (see the comment in the HTML). */
-    .way-addr.placeholder { color: var(--muted); font-weight: 600; }
+    .way-addr { align-self: flex-start; font-size: 17px; font-weight: 700; overflow-wrap: anywhere; }
 
     .site-footer nav a[aria-current="page"] { color: var(--gold); }
 
@@ -119,11 +117,7 @@
         </div>
         <div class="way">
           <h3>Email</h3>
-          <!-- CONTACT EMAIL PLACEHOLDER. Ben has not chosen the address yet.
-               When he has, replace the next line with
-                 <a class="way-addr" href="mailto:ADDRESS">ADDRESS</a>
-               and delete this comment. Nowhere else on the site needs it. -->
-          <span class="way-addr placeholder">Email address to come</span>
+          <a class="way-addr" href="mailto:ben@persephoneschair.com">ben@persephoneschair.com</a>
         </div>
       </div>
     </section>
