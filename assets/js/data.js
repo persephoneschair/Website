@@ -27,14 +27,14 @@
     21: '1780699317', 22: '923906966', 23: '577973124'
   };
 
-  // Every hostable format, for the Play page's grid: its key in the accounts
-  // service (users/{uid}.formats) and its name. The one place the website names
-  // the formats; the Play page sorts them and draws each tile from the login
-  // app's art (KORE_ART + key + '.png'). Taken from the Admin Console repo's
-  // login/src/lib/apps.ts (ON_KORE and STREAM_FORMATS, 11 December 2026). A
-  // new Kore format gets a line here. ownApp: not on Kore yet, opens there.
+  // The Play page's formats grid. Its tiles come from the live lookup
+  // (admin.persephoneschair.com/api/formats: Live Kore formats, [{key, name}]);
+  // each tile's art is KORE_ART + key + '.png'.
   const KORE_ART = 'https://login.persephoneschair.com/img/';
-  // A format joins only when it is Live in the Admin Console (the plan's live lookup will replace this list later).
+  const KORE_LOOKUP = 'https://admin.persephoneschair.com/api/formats';
+  // The fallback only: drawn when the lookup fails or takes more than about 4
+  // seconds, and the source of formats with their own app (ownApp), which the
+  // lookup leaves out. Keep it to formats that are Live in the Admin Console.
   const KORE_FORMATS = [
     { key: 'abyss', name: 'The Abyss' },
     { key: 'apex', name: 'APEX' },
@@ -46,6 +46,7 @@
     { key: 'dangerZone', name: 'DangerZone' },
     { key: 'dataLeak', name: 'Data Leak' },
     { key: 'defcon', name: 'DEFCON' },
+    { key: 'distinction', name: 'Distinction!' },
     { key: 'escapeArtist', name: 'The Escape Artist' },
     { key: 'faceOff', name: 'Face/Off', ownApp: 'https://faceoff.persephoneschair.com' },
     { key: 'frontPage', name: 'Front Page' },
@@ -145,6 +146,31 @@
       p.catch(() => memo.delete(key)); // allow a retry after failure
     }
     return memo.get(key);
+  }
+
+  // ---------- Kore formats (Play page) ----------
+
+  // The Live Kore formats from the lookup, plus the fallback list's own-app
+  // formats (Face/Off), which the lookup leaves out. If the lookup fails or
+  // takes more than about 4 seconds, the fallback list. Never rejects.
+  function getKoreFormats() {
+    return once('koreFormats', () =>
+      fetchWithTimeout(KORE_LOOKUP, 4000)
+        .then((res) => res.json())
+        .then((rows) => {
+          const live = (Array.isArray(rows) ? rows : [])
+            .filter((f) => f && typeof f.name === 'string' && f.name &&
+              typeof f.key === 'string' && /^[A-Za-z0-9_-]+$/.test(f.key))
+            .map((f) => ({ key: f.key, name: f.name }));
+          if (!live.length) throw new Error('No formats in the lookup');
+          const keys = new Set(live.map((f) => f.key));
+          return live.concat(KORE_FORMATS.filter((f) => f.ownApp && !keys.has(f.key)));
+        })
+        .catch((error) => {
+          console.warn('Formats lookup unavailable, using the fallback list', error);
+          return KORE_FORMATS.slice();
+        })
+    );
   }
 
   // ---------- episodes ----------
@@ -311,6 +337,7 @@
     getSeasonEpisodes,
     getLatestEpisode,
     getPlayers,
-    getFormats
+    getFormats,
+    getKoreFormats
   };
 })();

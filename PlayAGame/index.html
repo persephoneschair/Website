@@ -40,6 +40,7 @@
     .fmt-art { position: relative; display: block; aspect-ratio: 1 / 1; border-radius: 10px; overflow: hidden; background: var(--chip); }
     .fmt-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
     .fmt-note { position: absolute; left: 8px; top: 8px; padding: 3px 9px; border-radius: 999px; background: rgba(7, 11, 26, 0.86); border: 1px solid var(--line-2); font-size: 12px; font-weight: 700; line-height: 1.4; color: var(--text); }
+    .fmts.is-waiting .fmt { visibility: hidden; }
     .fmt-name { display: flex; align-items: center; min-height: 2.6em; font-size: 17px; font-weight: 700; line-height: 1.3; color: #fff; overflow-wrap: anywhere; }
 
     @media (max-width: 900px) {
@@ -116,23 +117,27 @@
     <section aria-labelledby="fmts-h">
       <div class="fmts-head">
         <h2 class="section-label" id="fmts-h">The formats</h2>
-        <span class="fmts-count" data-format-count></span>
+        <span class="fmts-count" data-format-count>&nbsp;</span>
       </div>
       <div class="fmts" data-formats></div>
       <noscript><p class="section-note">The formats need JavaScript to show. <a href="https://host.persephoneschair.com">Open Kore Host</a> to see them.</p></noscript>
-      <!-- Drawn here, before the page goes on, so nothing below it moves. The
-           list and the names live in data.js (KORE_FORMATS). -->
+      <!-- The tiles come from the live lookup (Live Kore formats). Until it
+           answers, blank tiles from the fallback list in data.js hold the
+           space, so nothing below moves. If the lookup fails or takes more
+           than about 4 seconds, the fallback list is drawn instead. -->
       <script src="/assets/js/data.js"></script>
       <script>
         (function () {
           var data = window.GN && window.GN.data;
           var grid = document.querySelector('[data-formats]');
+          var count = document.querySelector('[data-format-count]');
           if (!data || !grid) return;
           var sortName = function (f) { return f.name.replace(/^The\s+/i, ''); };
-          var list = data.KORE_FORMATS.slice().sort(function (a, b) {
+          var byName = function (a, b) {
             return sortName(a).localeCompare(sortName(b), 'en-GB', { sensitivity: 'base' });
-          });
-          list.forEach(function (f) {
+          };
+
+          function tileFor(f) {
             var tile = document.createElement(f.ownApp ? 'a' : 'div');
             tile.className = 'panel fmt';
             if (f.ownApp) {
@@ -142,14 +147,18 @@
             }
             var art = document.createElement('span');
             art.className = 'fmt-art';
-            var img = document.createElement('img');
-            img.src = data.KORE_ART + f.key + '.png';
-            img.alt = '';
-            img.width = 180;
-            img.height = 180;
-            img.loading = 'lazy';
-            img.decoding = 'async';
-            art.appendChild(img);
+            if (f.key) {
+              var img = document.createElement('img');
+              img.src = data.KORE_ART + f.key + '.png';
+              img.alt = '';
+              img.width = 180;
+              img.height = 180;
+              img.loading = 'lazy';
+              img.decoding = 'async';
+              // Art not there yet: a plain tile, not a broken image.
+              img.onerror = function () { img.remove(); };
+              art.appendChild(img);
+            }
             if (f.ownApp) {
               var note = document.createElement('span');
               note.className = 'fmt-note';
@@ -160,9 +169,23 @@
             name.className = 'fmt-name';
             name.textContent = f.name;
             tile.append(art, name);
-            grid.appendChild(tile);
-          });
-          document.querySelector('[data-format-count]').textContent = list.length + ' formats';
+            return tile;
+          }
+
+          function draw(list) {
+            grid.replaceChildren.apply(grid, list.map(tileFor));
+            grid.classList.remove('is-waiting');
+            grid.removeAttribute('aria-busy');
+            count.textContent = list.length + ' formats';
+          }
+
+          // Blank tiles, one per fallback format, hold the space meanwhile.
+          var fallback = data.KORE_FORMATS.slice().sort(byName);
+          grid.classList.add('is-waiting');
+          grid.setAttribute('aria-busy', 'true');
+          grid.replaceChildren.apply(grid, fallback.map(function () { return tileFor({ name: '\u00a0' }); }));
+
+          data.getKoreFormats().then(function (list) { draw(list.slice().sort(byName)); });
         })();
       </script>
     </section>

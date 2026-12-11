@@ -53,12 +53,17 @@ persephoneschair.com – static site on GitHub Pages. No build step.
   play.persephoneschair.com, no account needed) and a Kore Host card (open to any account, loads
   the formats the account has access to; Open Kore Host, and Getting format access to Support),
   then the formats grid: one tile per format with its art and name, alphabetical (a leading "The"
-  is ignored), drawn from `KORE_FORMATS` in `data.js`. The art is the login app's
-  (`https://login.persephoneschair.com/img/<key>.png`). The grid is drawn by an inline script
-  straight after its box, with `data.js` loaded without `defer` just before it, so it is in place
-  before the page goes on and nothing below it moves. Face/Off, still on its own app, has an "Own
-  app" note and opens faceoff.persephoneschair.com. No Only Connect, Wonderwall, free trial or
-  Universal Controller. To add a format, add a line to `KORE_FORMATS`.
+  is ignored), read on load from the live formats lookup
+  (`https://admin.persephoneschair.com/api/formats`, the Live Kore formats as `[{key, name}]`,
+  through `getKoreFormats` in `data.js`). The art is the login app's
+  (`https://login.persephoneschair.com/img/<key>.png`; a missing image leaves a plain tile).
+  While the lookup loads, blank tiles (one per fallback format) hold the grid's space, with no
+  loading text, so nothing below it moves. If the lookup fails or takes more than about 4
+  seconds, the grid draws `KORE_FORMATS` in `data.js` instead. Face/Off, still on its own app,
+  comes from that list either way (the lookup leaves it out): it has an "Own app" note and opens
+  faceoff.persephoneschair.com. No Only Connect, Wonderwall, free trial or Universal Controller.
+  A format appears once it is Live in the Admin Console; keep `KORE_FORMATS` in step as the
+  fallback.
 - `UniCon/` – the Universal Controller is retired (players use Kore Player): a redirect page to
   `/PlayAGame/`. Its old downloads (`/Files/UniConPC.zip`, `/Files/UniConMac.zip`) are gone and
   `404.html` sends them to Play too.
@@ -72,9 +77,9 @@ persephoneschair.com – static site on GitHub Pages. No build step.
   rows, the gold button (`.btn-gold`) and the Patreon switch's show and hide rules
 - `assets/js/site.js` – shared helpers (the Patreon switch, mobile menu, escaping, ranking, the
   account slot)
-- `assets/js/data.js` – **every external data read goes through here**, and the one list of
-  hostable formats (`KORE_FORMATS`, the only place the site names them; taken from the Admin
-  Console repo's `login/src/lib/apps.ts`)
+- `assets/js/data.js` – **every external data read goes through here**, including the live
+  formats lookup (`getKoreFormats`), and its fallback list of hostable formats (`KORE_FORMATS`,
+  the only place the site itself names them, plus Face/Off's own app)
 - `assets/fonts/GameOver.woff2` – repaired copy of Game Over (see below)
 
 ## Data
