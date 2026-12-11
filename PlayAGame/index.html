@@ -56,7 +56,7 @@
     .who .btn-row .btn { flex: 1 1 0; justify-content: center; }
 
     /* Quiz formats: one grid, alphabetical, one card shape and height. */
-    .fmts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+    .fmts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
     /* height = the four rows + three gaps + padding + border (56+48+28+44 + 3x12 + 2x20 + 2x1),
        so the space under the buttons matches the space above the icon. */
     .fmt { display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-rows: 56px 48px 28px 44px; column-gap: 16px; row-gap: 12px; height: 254px; padding: 20px; }
@@ -178,16 +178,6 @@
         <div class="btn-row">
           <a class="btn btn-primary" href="https://faceoff.persephoneschair.com" target="_blank" rel="noopener" aria-label="Host Face/Off">Host</a>
           <a class="btn btn-ghost" href="https://faceoff.persephoneschair.com" target="_blank" rel="noopener" aria-label="Join a Face/Off game">Join</a>
-        </div>
-      </section>
-      <section class="panel fmt" id="onlyconnect">
-        <img src="/assets/img/onlyconnect.png" alt="" width="56" height="56">
-        <h4>Only Connect</h4>
-        <p>Connections, sequences, the wall and missing vowels.</p>
-        <div class="chip-row"><span class="st st-trial" data-trial-format="onlyConnect">Free trial</span></div>
-        <div class="btn-row">
-          <a class="btn btn-primary" href="https://onlyconnect.persephoneschair.com" target="_blank" rel="noopener" aria-label="Host Only Connect">Host</a>
-          <a class="btn btn-ghost" href="https://onlyconnect.persephoneschair.com" target="_blank" rel="noopener" aria-label="Join a Only Connect game">Join</a>
         </div>
       </section>
       <section class="panel fmt" id="wonderwall">
