@@ -7,7 +7,7 @@
   // [data-patreon] part (the tiers, Join on Patreon) stays hidden. On, the
   // [data-patreon-off] parts hide instead. Set by marking <html>, which site.css
   // reads; Support loads this file without defer so nothing moves.
-  const PATREON_OPEN = false;
+  const PATREON_OPEN = true;
   GN.patreonOpen = PATREON_OPEN;
   document.documentElement.classList.toggle('patreon-open', PATREON_OPEN);
 
