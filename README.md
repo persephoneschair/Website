@@ -87,9 +87,22 @@ persephoneschair.com – static site on GitHub Pages. No build step.
 - **Episodes** come from the published Google Sheet, one tab per season named `S1`, `S2`, …
   New season tabs are picked up automatically from the sheet's tab list. The hardcoded list
   in `data.js` is only a fallback.
-- **Penny Bank** reads `NewPennys.txt` and the format files from
-  `persephoneschair/PennyStorage` on GitHub. To show a new format, add it to
-  `PENNY_FORMATS` in `data.js` (files ending `Leaderboard.txt` are treated as score tables).
+- **Penny Bank** (and the homepage's top five) has two sources, chosen by one word,
+  `PENNY_SOURCE` at the top of `data.js`:
+  - `github` (now): `NewPennys.txt` and the format files from `persephoneschair/PennyStorage`.
+    To show a new format, add it to `PENNY_FORMATS` in `data.js` (files ending
+    `Leaderboard.txt` are treated as score tables).
+  - `kore` (from go-live): the Penny ledger's summary documents (`pennySummary/...`) in
+    Firestore, project `persephone-s-chair-games`, over its public REST API. No library and
+    no key. Each document is read when a view needs it and kept for five minutes. The ledger
+    lists its own formats; `KORE_NOT_SHOWN` holds the two this site has never shown.
+
+  **Go-live** is changing `'github'` to `'kore'` and pushing; going back is the reverse.
+  **To look first**, open `/PennyBank/?pennys=kore`: only that browser tab changes, a gold
+  label says so, and `?pennys=off` (or the label's Stop) ends it. After go-live,
+  `?pennys=github` shows the old files the same way.
+  **Receipts** on a player's page (Kore only) have their own switch, `PENNY_RECEIPTS`. It is
+  off until Kore writes the public copies in `pennyReceipts/{holder}/items`.
 
 ## Game Over font
 

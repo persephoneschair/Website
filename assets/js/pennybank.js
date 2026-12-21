@@ -25,7 +25,6 @@
   };
 
   let players = null;
-  let formats = null;
   let renderToken = 0;
 
   // ---------- routing ----------
@@ -36,7 +35,7 @@
     const qs = p.toString();
     return `/PennyBank/${qs ? `?${qs}` : ''}`;
   }
-  const playerUrl = (name) => url({ player: name });
+  const playerUrl = (ref) => url({ player: ref });
   const formatUrl = (id) => url({ view: 'formats', format: id });
 
   function readRoute() {
@@ -72,17 +71,24 @@
   // ---------- data ----------
 
   async function ensurePlayers() {
-    if (!players) {
-      players = await data.getPlayers();
+    const latest = await data.getPlayers();
+    if (players !== latest) {
+      players = latest;
       document.getElementById('player-names').innerHTML = players
         .map((p) => `<option value="${esc(p.name)}"></option>`).join('');
     }
     return players;
   }
 
-  async function ensureFormats() {
-    if (!formats) formats = await data.getFormats();
-    return formats;
+  // Waits for data, calling `waiting` only if it isn't already to hand, so a view whose
+  // data is loaded never flashes a skeleton.
+  async function whenLoaded(promise, token, waiting) {
+    const timer = setTimeout(() => { if (token === renderToken) waiting(); }, 0);
+    try {
+      return await promise;
+    } finally {
+      clearTimeout(timer);
+    }
   }
 
   // ---------- shared bits ----------
@@ -167,8 +173,10 @@
     return list.map((r, i) => Object.assign(r, { rank: ranks[i] }));
   }
 
-  function scoreRanked(rows) {
-    const list = rows.slice().sort((a, b) => b.score - a.score || a.name.localeCompare(b.name));
+  // Highest first, or lowest first for a board where less is better (a fastest time).
+  function scoreRanked(rows, order) {
+    const way = order === 'low' ? -1 : 1;
+    const list = rows.slice().sort((a, b) => way * (b.score - a.score) || a.name.localeCompare(b.name));
     const ranks = rankLabels(list, (a, b) => a.score === b.score);
     return list.map((r, i) => Object.assign({}, r, { rank: ranks[i] }));
   }
@@ -181,7 +189,7 @@
       <div class="table">
         <div class="t-row t-head medal-cols"><span>#</span><span>Player</span>${medalHeadCells}<span class="t-num">Total</span></div>
         ${list.map((r) => `
-          <a class="t-row medal-cols${topClass(r.rank)}" href="${esc(playerUrl(r.name))}" data-nav>
+          <a class="t-row medal-cols${topClass(r.rank)}" href="${esc(playerUrl(r.ref))}" data-nav>
             <span class="t-rank">${r.rank.label}</span>
             <span class="t-name">${esc(r.name)}</span>
             ${num(r.gold)}${num(r.silver)}${num(r.bronze)}${num(r.lobby)}
@@ -190,15 +198,18 @@
       </div>`;
   }
 
+  // A board can word its own values ("1:23.4"); otherwise the number.
+  const scoreText = (r) => (r.label ? esc(r.label) : formatNumber(r.score));
+
   function scoreTable(list, valueLabel) {
     return `
       <div class="table">
         <div class="t-row t-head lb-cols"><span>#</span><span>Player</span><span class="t-num">${esc(valueLabel)}</span></div>
         ${list.map((r) => `
-          <a class="t-row lb-cols${topClass(r.rank)}" href="${esc(playerUrl(r.name))}" data-nav>
+          <a class="t-row lb-cols${topClass(r.rank)}" href="${esc(playerUrl(r.ref))}" data-nav>
             <span class="t-rank">${r.rank.label}</span>
             <span class="t-name">${esc(r.name)}</span>
-            <span class="t-num">${formatNumber(r.score)}</span>
+            <span class="t-num">${scoreText(r)}</span>
           </a>`).join('')}
       </div>`;
   }
@@ -207,12 +218,11 @@
 
   async function renderLeaderboard(route, token) {
     setHead('Penny Bank');
-    if (!players) skeleton();
-    await ensurePlayers();
+    await whenLoaded(ensurePlayers(), token, () => skeleton());
     if (token !== renderToken) return;
 
     const key = route.mode;
-    const ranked = scoreRanked(players.filter((p) => p[key] > 0).map((p) => ({ name: p.name, score: p[key] })));
+    const ranked = scoreRanked(players.filter((p) => p[key] > 0).map((p) => ({ ref: p.ref, name: p.name, score: p[key] })));
 
     view.innerHTML = `
       <div class="controls">
@@ -243,7 +253,7 @@
       rowsEl.innerHTML = (podium.length ? `
         <div class="podium">
           ${podium.map((r, i) => `
-            <a href="${esc(playerUrl(r.name))}" data-nav style="--medal: var(${medalVars[i]})">
+            <a href="${esc(playerUrl(r.ref))}" data-nav style="--medal: var(${medalVars[i]})">
               <span class="p-rank">${r.rank.label.startsWith('=') ? r.rank.label : ordinal(r.rank.rank)}</span>
               <span class="p-name">${esc(r.name)}</span>
               <span class="p-value">${formatNumber(r.score)}</span>
@@ -257,11 +267,10 @@
   }
 
   async function renderFormats(route, token) {
-    if (!formats) {
+    const formats = await whenLoaded(data.getFormats(route.format), token, () => {
       setHead('Medal Cabinets');
       skeleton();
-    }
-    await ensureFormats();
+    });
     if (token !== renderToken) return;
 
     const current = formats.find((f) => f.id.toLowerCase() === route.format.toLowerCase()) || formats[0];
@@ -284,7 +293,7 @@
 
     view.querySelector('.format-select').addEventListener('change', (e) => go(formatUrl(e.target.value)));
 
-    const ranked = isMedals ? medalRanked(current.rows) : scoreRanked(current.rows);
+    const ranked = isMedals ? medalRanked(current.rows) : scoreRanked(current.rows, current.order);
     const rowsEl = document.getElementById('rows');
     const paint = () => {
       if (current.error) {
@@ -303,13 +312,13 @@
     view.removeAttribute('aria-busy');
   }
 
-  function hallOfFame() {
+  function hallOfFame(formats) {
     const totals = new Map();
     formats.filter((f) => f.type === 'medals').forEach((f) => {
       f.rows.forEach((r) => {
-        const t = totals.get(r.name) || { name: r.name, gold: 0, silver: 0, bronze: 0, lobby: 0 };
+        const t = totals.get(r.id) || { ref: r.ref, name: r.name, gold: 0, silver: 0, bronze: 0, lobby: 0 };
         MEDALS.forEach(([k]) => { t[k] += r[k]; });
-        totals.set(r.name, t);
+        totals.set(r.id, t);
       });
     });
     return medalRanked(Array.from(totals.values()));
@@ -317,11 +326,10 @@
 
   async function renderHof(route, token) {
     setHead('Hall of Fame');
-    if (!formats) skeleton();
-    await ensureFormats();
+    const formats = await whenLoaded(data.getFormats('medals'), token, () => skeleton());
     if (token !== renderToken) return;
 
-    const ranked = hallOfFame();
+    const ranked = hallOfFame(formats);
     const failed = formats.filter((f) => f.error).length;
     view.innerHTML = `
       <div class="controls">
@@ -341,19 +349,19 @@
 
   async function renderPlayer(route, token) {
     setHead(route.player);
-    skeleton(10);
-    await Promise.all([ensurePlayers(), ensureFormats()]);
+    const [, formats] = await whenLoaded(Promise.all([ensurePlayers(), data.getFormats('all')]), token, () => skeleton(10));
     if (token !== renderToken) return;
 
-    // Resolve the name, forgiving differences in letter case.
+    // Resolve the name, forgiving differences in letter case. A Twitch name beats a
+    // name somebody is only displayed as, and a current account beats an old name.
     const lower = route.player.toLowerCase();
-    const allNames = new Set(players.map((p) => p.name));
-    formats.forEach((f) => f.rows.forEach((r) => allNames.add(r.name)));
-    const name = allNames.has(route.player)
-      ? route.player
-      : Array.from(allNames).find((n) => n.toLowerCase() === lower);
+    const people = players.concat(...formats.map((f) => f.rows.filter((r) => !(r.shared || []).length)));
+    const named = (field) => people.filter((x) => (x[field] || '').toLowerCase() === lower);
+    const isOld = (x) => /^legacy:/.test(x.id);
+    const who = people.find((x) => x.id === route.player) || people.find((x) => x.ref === route.player) ||
+      named('login').sort((x, y) => isOld(x) - isOld(y))[0] || named('ref')[0] || named('name')[0];
 
-    if (!name) {
+    if (!who) {
       setHead('Player not found', { docTitle: 'Player not found' });
       view.innerHTML = notice(`No player called “${esc(route.player)}”`,
         'Check the spelling, or use the search box above.',
@@ -361,13 +369,14 @@
       view.removeAttribute('aria-busy');
       return;
     }
-    if (name !== route.player) history.replaceState(null, '', playerUrl(name));
+    const { id, name } = who;
+    if (who.ref !== route.player) history.replaceState(null, '', playerUrl(who.ref));
 
-    const p = players.find((x) => x.name === name);
+    const p = players.find((x) => x.id === id);
     const medalRows = formats
       .filter((f) => f.type === 'medals')
       .map((f) => {
-        const r = f.rows.find((x) => x.name === name);
+        const r = f.rows.find((x) => x.id === id);
         return r && withTotals(Object.assign({}, r, { name: f.label, format: f }));
       })
       .filter(Boolean)
@@ -378,16 +387,16 @@
     const scoreRows = formats
       .filter((f) => f.type === 'leaderboard')
       .map((f) => {
-        const ranked = scoreRanked(f.rows);
-        const r = ranked.find((x) => x.name === name);
-        return r && { format: f, score: r.score, rank: r.rank };
+        const ranked = scoreRanked(f.rows, f.order);
+        const r = ranked.find((x) => x.id === id || (x.shared || []).includes(name));
+        return r && { format: f, score: r.score, label: r.label, rank: r.rank };
       })
       .filter(Boolean);
 
     let seasonSub = 'No pennys yet this season';
     if (p && p.current > 0) {
-      const seasonRanked = scoreRanked(players.filter((x) => x.current > 0).map((x) => ({ name: x.name, score: x.current })));
-      const mine = seasonRanked.find((x) => x.name === name);
+      const seasonRanked = scoreRanked(players.filter((x) => x.current > 0).map((x) => ({ id: x.id, name: x.name, score: x.current })));
+      const mine = seasonRanked.find((x) => x.id === id);
       seasonSub = `${mine.rank.label.startsWith('=') ? '=' : ''}${ordinal(mine.rank.rank)} this season`;
     }
 
@@ -449,11 +458,62 @@
           ${scoreRows.map((r) => `
             <a class="t-row score-cols" href="${esc(formatUrl(r.format.id))}" data-nav>
               <span class="t-name">${esc(r.format.label)}</span>
-              <span class="t-num">${formatNumber(r.score)}</span>
+              <span class="t-num">${scoreText(r)}</span>
               <span class="t-num t-total">${r.rank.label}</span>
             </a>`).join('')}
-        </div>` : ''}`;
+        </div>` : ''}
+
+      ${data.getReceipts && p ? '<section id="receipts"></section>' : ''}`;
     view.removeAttribute('aria-busy');
+    const receipts = document.getElementById('receipts');
+    if (receipts) showReceipts(receipts, id);
+  }
+
+  // ---------- receipts ----------
+
+  const signed = (n) => (n < 0 ? `−${formatNumber(-n)}` : n > 0 ? `+${formatNumber(n)}` : '0');
+  const day = (at) => new Date(at).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Europe/London' });
+
+  function receiptRow(r) {
+    return `
+      <li class="receipt${r.reversed ? ' reversed' : ''}">
+        <span class="t-name">${esc(r.title)}</span>
+        <span class="t-num t-total">${signed(r.total)}</span>
+        <span class="receipt-when">${day(r.at)} · ${esc(r.season)}${r.reversed ? ' · Reversed' : ''}</span>
+        <ul>${r.lines.map((l) => `<li><span>${esc(l.reason)}</span>${r.lines.length > 1 && l.amount ? `<span>${signed(l.amount)}</span>` : ''}</li>`).join('')}</ul>
+      </li>`;
+  }
+
+  // What each Penny was for, 20 at a time. On its own: if these can't be read, the rest
+  // of the player's page is still right.
+  function showReceipts(section, id) {
+    section.innerHTML = '<h2 class="section-title">Receipts</h2><ol class="table receipts" hidden></ol><div class="receipts-end"></div>';
+    const list = section.querySelector('ol');
+    const end = section.querySelector('.receipts-end');
+    let next = null;
+
+    async function more() {
+      const button = end.querySelector('button');
+      if (button) button.disabled = true;
+      else end.innerHTML = '<div class="skeleton skeleton-row"></div>';
+      try {
+        const page = await data.getReceipts(id, next);
+        next = page.next;
+        if (page.receipts.length) {
+          list.insertAdjacentHTML('beforeend', page.receipts.map(receiptRow).join(''));
+          list.hidden = false;
+        }
+        end.innerHTML = next ? '<button type="button" class="btn btn-ghost">Show more</button>'
+          : list.hidden ? notice('No receipts yet', 'What each Penny was for will appear here.') : '';
+      } catch (e) {
+        console.error('Receipts failed to load', e);
+        end.innerHTML = notice("Receipts couldn't be loaded", 'Please try again in a moment.',
+          '<div><button type="button" class="btn btn-ghost">Try again</button></div>');
+      }
+      const again = end.querySelector('button');
+      if (again) again.addEventListener('click', more);
+    }
+    more();
   }
 
   async function render() {
@@ -483,19 +543,25 @@
     e.preventDefault();
     const q = findInput.value.trim().toLowerCase();
     if (!q) return;
-    await ensurePlayers();
-    const exact = players.find((p) => p.name.toLowerCase() === q);
-    const partial = players.filter((p) => p.name.toLowerCase().includes(q));
+    try {
+      await ensurePlayers();
+    } catch (err) {
+      findHint.textContent = "Players couldn't be loaded";
+      return;
+    }
+    const exact = players.find((p) => p.login.toLowerCase() === q) || players.find((p) => p.name.toLowerCase() === q);
+    const partial = players.filter((p) => p.name.toLowerCase().includes(q) || p.login.toLowerCase().includes(q));
     const target = exact || (partial.length === 1 ? partial[0] : null);
     if (target) {
       findInput.value = '';
-      go(playerUrl(target.name));
+      go(playerUrl(target.ref));
     } else {
       findHint.textContent = partial.length ? `${partial.length} players match – keep typing` : 'No player by that name';
     }
   });
 
-  // Start the (larger) format download straight away so other views are instant.
+  // Start the (larger) format download straight away so other views are instant,
+  // unless each format costs a read.
   render();
-  ensureFormats().catch(() => {});
+  if (data.formatsReadAhead) data.getFormats().catch(() => {});
 })();

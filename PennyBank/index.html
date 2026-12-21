@@ -82,6 +82,18 @@
     .section-title { margin: 36px 0 14px; font-size: 14px; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
     .section-title:first-child { margin-top: 0; }
 
+    /* Receipts */
+    #receipts { margin-top: 36px; }
+    .receipts { margin: 0; padding: 0; list-style: none; }
+    .receipt { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; padding: 14px 22px; border-top: 1px solid #18234C; font-variant-numeric: tabular-nums; }
+    .receipt:first-child { border-top: 0; }
+    .receipt-when { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
+    .receipt ul { grid-column: 1 / -1; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--text-2); }
+    .receipt ul li { display: flex; justify-content: space-between; gap: 16px; }
+    .receipt ul li span:first-child { min-width: 0; overflow-wrap: anywhere; }
+    .receipt.reversed .t-total { color: var(--muted); text-decoration: line-through; }
+    .receipts-end { margin-top: 16px; text-align: center; }
+
     .skeleton-row { height: 48px; margin-bottom: 8px; }
 
     @media (max-width: 959px) {
@@ -103,6 +115,7 @@
       .podium .p-name { flex: 1 1 auto; font-size: 17px; }
       .podium .p-value { font-size: 18px; }
       .t-row { gap: 6px; padding: 0 12px; min-height: 50px; font-size: 15px; }
+      .receipt { padding: 12px; }
       .t-head { font-size: 11px; letter-spacing: 0.06em; }
       .lb-cols { --cols: 40px minmax(0, 1fr) auto; }
       .medal-cols { --cols: 36px minmax(0, 1fr) repeat(4, 26px) 34px; }

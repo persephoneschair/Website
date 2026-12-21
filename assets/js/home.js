@@ -44,7 +44,7 @@
         .slice(0, 5);
       const ranks = rankLabels(top, (a, b) => a[key] === b[key]);
       list.innerHTML = top.map((p, i) => `
-        <li><a href="/PennyBank/?player=${encodeURIComponent(p.name)}">
+        <li><a href="/PennyBank/?player=${encodeURIComponent(p.ref)}">
           <span class="mini-rank">${ranks[i].label}</span>
           <span class="mini-name">${esc(p.name)}</span>
           <span class="mini-value">${formatNumber(p[key])}</span>
