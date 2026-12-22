@@ -23,8 +23,7 @@
   const PENNY_SOURCE = 'github';
   // Receipts (what each Penny was for) on a player's page, from Kore's ledger only.
   // false takes them off the page and stops their reads; nothing else changes.
-  // Off until Kore writes the public copies they are read from (pennyReceipts).
-  const PENNY_RECEIPTS = false;
+  const PENNY_RECEIPTS = true;
 
   const SHEET_BASE = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vSj7yentjlJS9OgA-nYRn8tRm7CTUaSUSaUGWIoUB--XInwzGXD5HsNuDjwfclPOyCkw8rW4MuuN5fM';
 
@@ -522,15 +521,18 @@
 
   function toReceipt(r, formatNames) {
     const lines = r.lines || [];
+    // Only a game has a format. An award or a correction is titled by its own reason
+    // ("Raid reward"), which its line then has no need to repeat.
+    const title = r.format ? formatNames.get(r.format) || r.format
+      : lines.some((l) => l.kind === 'migration') ? 'Carried in'
+      : (lines[0] && lines[0].reason) || 'Correction';
     return {
-      title: r.format ? formatNames.get(r.format) || r.format
-        : lines.some((l) => l.kind === 'correction') ? 'Correction' : 'Carried in',
+      title,
       season: seasonName(r.seasonId),
       at: r.createdAt,
       total: r.total,
       reversed: !!r.reversed,
-      // A correction's reason is private: its line only says "Correction" again.
-      lines: lines.filter((l) => l.kind !== 'correction').map((l) => ({ amount: l.amount, reason: l.reason }))
+      lines: lines.filter((l) => r.format || l.reason !== title).map((l) => ({ amount: l.amount, reason: l.reason }))
     };
   }
 

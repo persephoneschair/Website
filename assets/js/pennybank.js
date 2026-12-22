@@ -476,15 +476,16 @@
 
   function receiptRow(r) {
     return `
-      <li class="receipt${r.reversed ? ' reversed' : ''}">
-        <span class="t-name">${esc(r.title)}</span>
+      <li class="receipt">
+        <span class="receipt-title"><span class="t-name">${esc(r.title)}</span>${r.reversed ? '<span class="taken-back">Taken back</span>' : ''}</span>
         <span class="t-num t-total">${signed(r.total)}</span>
-        <span class="receipt-when">${day(r.at)} · ${esc(r.season)}${r.reversed ? ' · Reversed' : ''}</span>
+        <span class="receipt-when">${day(r.at)} · ${esc(r.season)}</span>
         <ul>${r.lines.map((l) => `<li><span>${esc(l.reason)}</span>${r.lines.length > 1 && l.amount ? `<span>${signed(l.amount)}</span>` : ''}</li>`).join('')}</ul>
       </li>`;
   }
 
-  // What each Penny was for, 20 at a time. On its own: if these can't be read, the rest
+  // What each Penny was for, 20 at a time. A payment that was taken back stays, marked,
+  // beside a Correction for the opposite amount, so the list adds up. On its own: if these can't be read, the rest
   // of the player's page is still right.
   function showReceipts(section, id) {
     section.innerHTML = '<h2 class="section-title">Receipts</h2><ol class="table receipts" hidden></ol><div class="receipts-end"></div>';

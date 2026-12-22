@@ -101,8 +101,8 @@ persephoneschair.com – static site on GitHub Pages. No build step.
   **To look first**, open `/PennyBank/?pennys=kore`: only that browser tab changes, a gold
   label says so, and `?pennys=off` (or the label's Stop) ends it. After go-live,
   `?pennys=github` shows the old files the same way.
-  **Receipts** on a player's page (Kore only) have their own switch, `PENNY_RECEIPTS`. It is
-  off until Kore writes the public copies in `pennyReceipts/{holder}/items`.
+  **Receipts** on a player's page (Kore only) are read from `pennyReceipts/{holder}/items`, 20
+  at a time. `PENNY_RECEIPTS = false` takes them off and changes nothing else.
 
 ## Game Over font
 

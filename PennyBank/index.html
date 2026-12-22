@@ -89,9 +89,11 @@
     .receipt:first-child { border-top: 0; }
     .receipt-when { grid-column: 1 / -1; font-size: 14px; color: var(--muted); }
     .receipt ul { grid-column: 1 / -1; margin: 6px 0 0; padding: 0; list-style: none; font-size: 15px; color: var(--text-2); }
+    .receipt ul:empty { display: none; }
     .receipt ul li { display: flex; justify-content: space-between; gap: 16px; }
     .receipt ul li span:first-child { min-width: 0; overflow-wrap: anywhere; }
-    .receipt.reversed .t-total { color: var(--muted); text-decoration: line-through; }
+    .receipt-title { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .taken-back { flex-shrink: 0; padding: 1px 9px; border: 1px solid var(--line-2); border-radius: 999px; font-size: 13px; font-weight: 600; color: var(--text-2); }
     .receipts-end { margin-top: 16px; text-align: center; }
 
     .skeleton-row { height: 48px; margin-bottom: 8px; }
