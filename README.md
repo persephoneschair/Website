@@ -89,10 +89,10 @@ persephoneschair.com – static site on GitHub Pages. No build step.
   in `data.js` is only a fallback.
 - **Penny Bank** (and the homepage's top five) has two sources, chosen by one word,
   `PENNY_SOURCE` at the top of `data.js`:
-  - `github` (now): `NewPennys.txt` and the format files from `persephoneschair/PennyStorage`.
+  - `github` (before go-live, 23 December 2026): `NewPennys.txt` and the format files from `persephoneschair/PennyStorage`.
     To show a new format, add it to `PENNY_FORMATS` in `data.js` (files ending
     `Leaderboard.txt` are treated as score tables).
-  - `kore` (from go-live): the Penny ledger's summary documents (`pennySummary/...`) in
+  - `kore` (now): the Penny ledger's summary documents (`pennySummary/...`) in
     Firestore, project `persephone-s-chair-games`, over its public REST API. No library and
     no key. Each document is read when a view needs it and kept for five minutes. The ledger
     lists its own formats; `KORE_NOT_SHOWN` holds the two this site has never shown.

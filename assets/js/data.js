@@ -20,7 +20,7 @@
   // Go-live is changing this one word, and so is going back. To look at the other
   // source first, add ?pennys=kore (or ?pennys=github) to a page's address: it
   // lasts for that browser tab only, and ?pennys=off ends it.
-  const PENNY_SOURCE = 'github';
+  const PENNY_SOURCE = 'kore';
   // Receipts (what each Penny was for) on a player's page, from Kore's ledger only.
   // false takes them off the page and stops their reads; nothing else changes.
   const PENNY_RECEIPTS = true;
