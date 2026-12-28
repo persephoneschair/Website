@@ -304,7 +304,7 @@
   // ---------- Penny Bank ----------
   //
   // Both sources give the page the same things:
-  //   players   { id, ref, name, login, credits, current, total }
+  //   players   { id, ref, name, login, credits, current, total, lapsed? }
   //   formats   { id, label, type: 'medals', rows: [{ id, ref, name, gold, ... }] }
   //             { id, label, type: 'leaderboard', order, rows: [{ id, ref, name, score, label? }] }
   // `id` says who a row belongs to and `ref` is what goes in ?player=. The GitHub
@@ -442,7 +442,10 @@
         login: r.login || '',
         credits: r.authorCredits || 0,
         current: r.season || 0,
-        total: r.allTime || 0
+        total: r.allTime || 0,
+        // Long gone with little banked (Kore decides, and clears it when they are next
+        // paid): kept off the Penny lists, but their own page and medals stay.
+        lapsed: r.lapsed === true
       }));
       korePeople = { board, players, byId: new Map(players.map((p) => [p.id, p])) };
     }

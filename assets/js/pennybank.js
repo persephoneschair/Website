@@ -74,7 +74,7 @@
     const latest = await data.getPlayers();
     if (players !== latest) {
       players = latest;
-      document.getElementById('player-names').innerHTML = players
+      document.getElementById('player-names').innerHTML = players.filter((p) => !p.lapsed)
         .map((p) => `<option value="${esc(p.name)}"></option>`).join('');
     }
     return players;
@@ -222,7 +222,7 @@
     if (token !== renderToken) return;
 
     const key = route.mode;
-    const ranked = scoreRanked(players.filter((p) => p[key] > 0).map((p) => ({ ref: p.ref, name: p.name, score: p[key] })));
+    const ranked = scoreRanked(players.filter((p) => p[key] > 0 && !p.lapsed).map((p) => ({ ref: p.ref, name: p.name, score: p[key] })));
 
     view.innerHTML = `
       <div class="controls">
@@ -551,7 +551,7 @@
       return;
     }
     const exact = players.find((p) => p.login.toLowerCase() === q) || players.find((p) => p.name.toLowerCase() === q);
-    const partial = players.filter((p) => p.name.toLowerCase().includes(q) || p.login.toLowerCase().includes(q));
+    const partial = players.filter((p) => !p.lapsed && (p.name.toLowerCase().includes(q) || p.login.toLowerCase().includes(q)));
     const target = exact || (partial.length === 1 ? partial[0] : null);
     if (target) {
       findInput.value = '';

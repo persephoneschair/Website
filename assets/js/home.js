@@ -39,7 +39,7 @@
         document.getElementById('penny-label').textContent = 'All-time top five';
       }
       const top = players
-        .filter((p) => p[key] > 0)
+        .filter((p) => p[key] > 0 && !p.lapsed)
         .sort((a, b) => b[key] - a[key])
         .slice(0, 5);
       const ranks = rankLabels(top, (a, b) => a[key] === b[key]);
